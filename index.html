@@ -13,8 +13,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rail Logic — Indian Railways Ticket Booking Date Calculator</title>
-  <!-- Optional favicon when hosting on GitHub Pages with rail-logic-logo.png at root -->
-  <link rel="icon" type="image/png" href="./rail-logic-logo.png" />
+  <!-- Favicon using real logo in repository root -->
+  <link rel="icon" type="image/jpeg" href="./rail-logic-logo.jpg" />
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter + Noto Sans Devanagari for crisp English & Hindi typography -->
@@ -72,57 +72,13 @@
   <header class="bg-railNavy text-white border-b-4 border-railYellow shadow-md">
     <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <!--
-          RAIL LOGIC LOGO BADGE:
-          Currently using a crisp inline SVG recreation of the WAP-7 locomotive logo
-          so it always renders cleanly in previews without external asset dependencies.
-          To use your uploaded image when hosting on GitHub Pages (place rail-logic-logo.png
-          in the same root folder as index.html), replace the <svg>...</svg> block below with:
-          <img src="./rail-logic-logo.png" alt="Rail Logic Logo" class="w-full h-full object-contain" />
-        -->
+        <!-- Real Rail Logic Logo from repository root -->
         <div class="bg-white p-1 rounded-xl flex items-center justify-center shrink-0 w-12 h-12 sm:w-14 sm:h-14 border-2 border-railYellow/80 shadow-sm overflow-hidden">
-          <svg viewBox="0 0 120 120" class="w-full h-full" role="img" aria-label="Rail Logic WAP-7 Logo">
-            <!-- Circular light grey background arc -->
-            <path d="M 32 82 A 42 42 0 1 1 88 82" fill="none" stroke="#CBD5E1" stroke-width="4.5" stroke-linecap="round" />
-
-            <!-- Converging railway tracks -->
-            <path d="M 26 112 L 50 78 M 94 112 L 70 78" stroke="#1E3A5F" stroke-width="4" stroke-linecap="round" />
-            <!-- Track sleepers -->
-            <line x1="34" y1="104" x2="86" y2="104" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round" />
-            <line x1="40" y1="95" x2="80" y2="95" stroke="#0F172A" stroke-width="3" stroke-linecap="round" />
-            <line x1="45" y1="87" x2="75" y2="87" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round" />
-
-            <!-- Pantograph on roof -->
-            <path d="M 46 18 L 74 18 M 42 22 L 46 18 L 60 32 L 74 18 L 78 22" fill="none" stroke="#0F2942" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-            <line x1="60" y1="30" x2="60" y2="38" stroke="#0F2942" stroke-width="3.5" />
-
-            <!-- Locomotive Body (WAP-7 silhouette) -->
-            <rect x="35" y="36" width="50" height="44" rx="9" fill="#FFFFFF" stroke="#0F2942" stroke-width="3.2" />
-            <!-- Roof bevel -->
-            <path d="M 36 44 Q 60 33 84 44 L 84 47 L 36 47 Z" fill="#0F2942" />
-            <!-- Top center headlight -->
-            <circle cx="60" cy="40" r="3.2" fill="#E2E8F0" stroke="#0F2942" stroke-width="1.5" />
-
-            <!-- Twin Windshields -->
-            <rect x="41" y="49" width="16" height="12" rx="2.5" fill="#FFFFFF" stroke="#0F2942" stroke-width="2.2" />
-            <rect x="63" y="49" width="16" height="12" rx="2.5" fill="#FFFFFF" stroke="#0F2942" stroke-width="2.2" />
-            <!-- Wipers -->
-            <line x1="47" y1="61" x2="52" y2="52" stroke="#0F2942" stroke-width="1.4" stroke-linecap="round" />
-            <line x1="69" y1="61" x2="73" y2="52" stroke="#0F2942" stroke-width="1.4" stroke-linecap="round" />
-
-            <!-- Iconic WAP-7 Red Stripe -->
-            <rect x="36.5" y="64" width="47" height="5.5" fill="#DC2626" />
-            <!-- Center twin headlights on red stripe -->
-            <rect x="53.5" y="63.5" width="13" height="6.5" rx="2" fill="#0F2942" />
-            <circle cx="57.2" cy="66.7" r="1.9" fill="#F8FAFC" />
-            <circle cx="62.8" cy="66.7" r="1.9" fill="#F8FAFC" />
-
-            <!-- Lower navy cowcatcher / buffer beam -->
-            <path d="M 36.5 72 L 83.5 72 L 83.5 74 Q 83.5 81 74 82 L 46 82 Q 36.5 81 36.5 74 Z" fill="#0F2942" />
-            <!-- Side Buffers -->
-            <circle cx="44" cy="76.5" r="2.6" fill="#CBD5E1" />
-            <circle cx="76" cy="76.5" r="2.6" fill="#CBD5E1" />
-          </svg>
+          <img
+            src="./rail-logic-logo.png"
+            alt="Rail Logic Logo"
+            class="w-full h-full object-contain"
+          />
         </div>
 
         <div class="min-w-0">
