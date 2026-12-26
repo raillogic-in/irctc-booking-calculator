@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rail Logic — Indian Railways Ticket Booking Date Calculator</title>
+  <!-- Optional favicon when hosting on GitHub Pages with rail-logic-logo.jpg at root -->
+  <link rel="icon" type="image/jpeg" href="./rail-logic-logo.png" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter + Noto Sans Devanagari for crisp English & Hindi typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    // Configure Tailwind theme tokens matching the dark navy & bright rail yellow identity
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'],
+          },
+          colors: {
+            railNavy: '#111827',
+            railNavyLight: '#1F2937',
+            railYellow: '#FACC15',
+            railYellowDark: '#EAB308',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+    }
+    /* Smooth accordion indicator rotation */
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] .chevron {
+      transform: rotate(180deg);
+    }
+    .chevron {
+      transition: transform 0.2s ease-in-out;
+    }
+    /* Toast notification entrance animation */
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translate(-50%, 12px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-show {
+      animation: slideUpFade 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Top Header / Brand Bar -->
+  <header class="bg-railNavy text-white border-b-4 border-railYellow shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!--
+          RAIL LOGIC LOGO BADGE:
+          Currently using a crisp inline SVG recreation of the WAP-7 locomotive logo
+          so it always renders cleanly in previews without external asset dependencies.
+          To use your uploaded image when hosting on GitHub Pages (place rail-logic-logo.jpg
+          in the same root folder as index.html), replace the <svg>...</svg> block below with:
+          <img src="./rail-logic-logo.jpg" alt="Rail Logic Logo" class="w-full h-full object-contain" />
+        -->
+        <div class="bg-white p-1 rounded-xl flex items-center justify-center shrink-0 w-12 h-12 sm:w-14 sm:h-14 border-2 border-railYellow/80 shadow-sm overflow-hidden">
+          <svg viewBox="0 0 120 120" class="w-full h-full" role="img" aria-label="Rail Logic WAP-7 Logo">
+            <!-- Circular light grey background arc -->
+            <path d="M 32 82 A 42 42 0 1 1 88 82" fill="none" stroke="#CBD5E1" stroke-width="4.5" stroke-linecap="round" />
+
+            <!-- Converging railway tracks -->
+            <path d="M 26 112 L 50 78 M 94 112 L 70 78" stroke="#1E3A5F" stroke-width="4" stroke-linecap="round" />
+            <!-- Track sleepers -->
+            <line x1="34" y1="104" x2="86" y2="104" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round" />
+            <line x1="40" y1="95" x2="80" y2="95" stroke="#0F172A" stroke-width="3" stroke-linecap="round" />
+            <line x1="45" y1="87" x2="75" y2="87" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round" />
+
+            <!-- Pantograph on roof -->
+            <path d="M 46 18 L 74 18 M 42 22 L 46 18 L 60 32 L 74 18 L 78 22" fill="none" stroke="#0F2942" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <line x1="60" y1="30" x2="60" y2="38" stroke="#0F2942" stroke-width="3.5" />
+
+            <!-- Locomotive Body (WAP-7 silhouette) -->
+            <rect x="35" y="36" width="50" height="44" rx="9" fill="#FFFFFF" stroke="#0F2942" stroke-width="3.2" />
+            <!-- Roof bevel -->
+            <path d="M 36 44 Q 60 33 84 44 L 84 47 L 36 47 Z" fill="#0F2942" />
+            <!-- Top center headlight -->
+            <circle cx="60" cy="40" r="3.2" fill="#E2E8F0" stroke="#0F2942" stroke-width="1.5" />
+
+            <!-- Twin Windshields -->
+            <rect x="41" y="49" width="16" height="12" rx="2.5" fill="#FFFFFF" stroke="#0F2942" stroke-width="2.2" />
+            <rect x="63" y="49" width="16" height="12" rx="2.5" fill="#FFFFFF" stroke="#0F2942" stroke-width="2.2" />
+            <!-- Wipers -->
+            <line x1="47" y1="61" x2="52" y2="52" stroke="#0F2942" stroke-width="1.4" stroke-linecap="round" />
+            <line x1="69" y1="61" x2="73" y2="52" stroke="#0F2942" stroke-width="1.4" stroke-linecap="round" />
+
+            <!-- Iconic WAP-7 Red Stripe -->
+            <rect x="36.5" y="64" width="47" height="5.5" fill="#DC2626" />
+            <!-- Center twin headlights on red stripe -->
+            <rect x="53.5" y="63.5" width="13" height="6.5" rx="2" fill="#0F2942" />
+            <circle cx="57.2" cy="66.7" r="1.9" fill="#F8FAFC" />
+            <circle cx="62.8" cy="66.7" r="1.9" fill="#F8FAFC" />
+
+            <!-- Lower navy cowcatcher / buffer beam -->
+            <path d="M 36.5 72 L 83.5 72 L 83.5 74 Q 83.5 81 74 82 L 46 82 Q 36.5 81 36.5 74 Z" fill="#0F2942" />
+            <!-- Side Buffers -->
+            <circle cx="44" cy="76.5" r="2.6" fill="#CBD5E1" />
+            <circle cx="76" cy="76.5" r="2.6" fill="#CBD5E1" />
+          </svg>
+        </div>
+
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded bg-railYellow text-railNavy shrink-0">
+              Rail Logic
+            </span>
+          </div>
+          <h1 id="app-title" class="text-sm sm:text-lg font-extrabold tracking-tight leading-tight mt-0.5 truncate">
+            Indian Railways Booking Calculator
+          </h1>
+          <p id="app-subtitle" class="text-[11px] sm:text-xs text-slate-300 truncate">
+            60-Day Advance &amp; Tatkal Date Finder
+          </p>
+        </div>
+      </div>
+
+      <!-- English / Devanagari Hindi Toggle -->
+      <div class="flex items-center bg-railNavyLight p-1 rounded-xl border border-slate-700 shrink-0" role="group" aria-label="Language toggle">
+        <button id="lang-en" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg transition bg-railYellow text-railNavy cursor-pointer">
+          EN
+        </button>
+        <button id="lang-hi" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-300 hover:text-white cursor-pointer">
+          हिंदी
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+    <!-- Input Card -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
+      <!-- Journey Date Picker -->
+      <div>
+        <label for="journey-date" id="label-journey-date" class="block text-sm font-bold text-slate-800 mb-1.5">
+          Journey Date (Train Origin Station Date)
+        </label>
+        <input
+          type="date"
+          id="journey-date"
+          value="2027-01-15"
+          class="w-full px-4 py-3.5 text-base font-semibold bg-slate-50 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-railNavy focus:ring-2 focus:ring-railYellow/60 transition"
+        />
+        <p id="helper-origin-note" class="mt-2 text-xs text-slate-500 flex items-start gap-1.5 leading-relaxed">
+          <svg class="w-4 h-4 text-amber-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" />
+          </svg>
+          <span>The 60-day count is calculated from the date the train starts from its <strong>originating station</strong> (excluding the journey date).</span>
+        </p>
+      </div>
+
+      <!-- Optional Train Number or Name -->
+      <div>
+        <label for="train-info" id="label-train-info" class="block text-sm font-bold text-slate-800 mb-1.5">
+          Train Number or Name (Optional)
+        </label>
+        <input
+          type="text"
+          id="train-info"
+          value=""
+          placeholder="e.g., 12951 / Mumbai Rajdhani"
+          class="w-full px-4 py-3.5 text-base font-semibold bg-slate-50 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-railNavy focus:ring-2 focus:ring-railYellow/60 transition"
+        />
+      </div>
+
+      <!-- Booking Mode Selector -->
+      <div>
+        <p id="label-booking-mode" class="block text-sm font-bold text-slate-800 mb-2">
+          Select Booking Type
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button type="button" data-mode="general" class="mode-btn text-left p-3.5 rounded-xl border-2 border-railNavy bg-railNavy text-white transition cursor-pointer">
+            <div class="flex items-center justify-between gap-2">
+              <span id="mode-general-title" class="text-sm font-bold">General (ARP)</span>
+              <span id="mode-general-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-railYellow text-railNavy">60 Days</span>
+            </div>
+            <p id="mode-general-sub" class="text-xs text-slate-300 mt-1">Opens at 8:00 AM IST</p>
+          </button>
+
+          <button type="button" data-mode="tatkal-ac" class="mode-btn text-left p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-800 hover:border-slate-300 transition cursor-pointer">
+            <div class="flex items-center justify-between gap-2">
+              <span id="mode-tatkal-ac-title" class="text-sm font-bold">Tatkal (AC)</span>
+              <span id="mode-tatkal-ac-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-800">1 Day</span>
+            </div>
+            <p id="mode-tatkal-ac-sub" class="text-xs text-slate-500 mt-1">Opens at 10:00 AM IST</p>
+          </button>
+
+          <button type="button" data-mode="tatkal-non-ac" class="mode-btn text-left p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-800 hover:border-slate-300 transition cursor-pointer">
+            <div class="flex items-center justify-between gap-2">
+              <span id="mode-tatkal-non-ac-title" class="text-sm font-bold">Tatkal (Non-AC)</span>
+              <span id="mode-tatkal-non-ac-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-800">1 Day</span>
+            </div>
+            <p id="mode-tatkal-non-ac-sub" class="text-xs text-slate-500 mt-1">Opens at 11:00 AM IST</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prominent Instant Output Card -->
+    <section class="bg-railNavy text-white rounded-2xl border-2 border-railYellow shadow-xl p-6 sm:p-8 relative overflow-hidden">
+      <div class="absolute -top-16 -right-16 w-48 h-48 bg-railYellow/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative space-y-5">
+        <!-- Top Row: Pill + Status Badge -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="inline-flex items-center gap-2 bg-railNavyLight border border-slate-700 px-3 py-1 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+            <span id="output-pill" class="text-[11px] font-bold uppercase tracking-wider text-slate-200">
+              IRCTC Booking Open Date
+            </span>
+          </div>
+
+          <span id="status-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+            Calculating...
+          </span>
+        </div>
+
+        <!-- Main Big Result -->
+        <div class="py-1">
+          <!-- Optional Train Badge -->
+          <div id="output-train-row" class="hidden mb-2.5">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-railNavyLight border border-railYellow/40 text-xs sm:text-sm font-bold text-railYellow">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 3h8a3 3 0 013 3v8a3 3 0 01-3 3H8a3 3 0 01-3-3V6a3 3 0 013-3z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 10h14" />
+              </svg>
+              <span id="output-train-text"></span>
+            </span>
+          </div>
+
+          <p id="output-label" class="text-xs sm:text-sm text-slate-300 font-medium mb-1">
+            Ticket booking opens on:
+          </p>
+          <h2 id="output-date" class="text-3xl sm:text-4xl font-extrabold text-railYellow tracking-tight leading-tight">
+            Monday, 16 Nov 2026
+          </h2>
+          <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm sm:text-base text-slate-200">
+            <span class="inline-flex items-center gap-1.5 font-semibold">
+              <svg class="w-4 h-4 text-railYellow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+              </svg>
+              <span id="output-time">8:00 AM IST</span>
+            </span>
+            <span class="text-slate-600 hidden sm:inline">|</span>
+            <span id="output-formula" class="text-xs sm:text-sm text-slate-400">
+              15 Jan 2027 minus 60 days
+            </span>
+          </div>
+        </div>
+
+        <!-- Divider & Action Buttons -->
+        <div class="border-t border-slate-700/80 pt-5 flex flex-col sm:flex-row gap-3">
+          <a
+            id="gcal-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-railYellow hover:bg-railYellowDark text-railNavy font-extrabold text-sm transition shadow-sm cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span id="btn-calendar-text">Add to Google Calendar</span>
+          </a>
+
+          <button
+            id="copy-btn"
+            type="button"
+            class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-railNavyLight hover:bg-slate-700 text-white border border-slate-600 font-bold text-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-railYellow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span id="btn-copy-text">Copy Reminder</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Helpful Booking Rules Accordion -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70">
+        <h3 id="rules-heading" class="text-sm font-extrabold text-slate-800 uppercase tracking-wide">
+          Important Booking Rules to Remember
+        </h3>
+      </div>
+
+      <div class="divide-y divide-slate-100">
+        <details class="group" open>
+          <summary class="flex items-center justify-between px-5 py-4 cursor-pointer hover:bg-slate-50 transition">
+            <span id="rule1-title" class="text-sm font-bold text-slate-800">
+              1. Journey date is excluded in the 60-day count
+            </span>
+            <svg class="chevron w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </summary>
+          <p id="rule1-body" class="px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Indian Railways counts 60 days <strong>excluding the date of journey</strong>. For example, if your train starts on <strong>15 Jan 2027</strong>, subtracting 60 days lands on <strong>16 Nov 2026 at 8:00 AM IST</strong>.
+          </p>
+        </details>
+
+        <details class="group">
+          <summary class="flex items-center justify-between px-5 py-4 cursor-pointer hover:bg-slate-50 transition">
+            <span id="rule2-title" class="text-sm font-bold text-slate-800">
+              2. Origin station rule for overnight / long-route trains
+            </span>
+            <svg class="chevron w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </summary>
+          <p id="rule2-body" class="px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Always enter the date the train departs from its <strong>first (originating) station</strong>—not your boarding station date if the train reaches your station the next day (Day 2 or Day 3). The same origin-date rule applies to Tatkal bookings.
+          </p>
+        </details>
+
+        <details class="group">
+          <summary class="flex items-center justify-between px-5 py-4 cursor-pointer hover:bg-slate-50 transition">
+            <span id="rule3-title" class="text-sm font-bold text-slate-800">
+              3. Exceptions to the 60-day rule
+            </span>
+            <svg class="chevron w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </summary>
+          <p id="rule3-body" class="px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Certain daytime express trains (such as Taj Express, Gomti Express, etc.) have a shorter advance reservation period. Special trains, festival specials, and Foreign Tourist Quota (365 days) also follow different booking windows. Always double-check on IRCTC before planning.
+          </p>
+        </details>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="max-w-3xl w-full mx-auto px-4 pb-8 pt-2 text-center text-xs text-slate-500">
+    <p id="footer-text">
+      <strong class="text-slate-700">Rail Logic</strong> &bull; Built for Indian Railways passengers &bull; Always cross-check final timings on the official IRCTC app/website.
+    </p>
+  </footer>
+
+  <!-- Toast Notification (replaces alert()) -->
+  <div
+    id="toast"
+    class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-railNavy text-white border border-railYellow px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold z-50 max-w-[90vw] text-center"
+    role="status"
+    aria-live="polite"
+  >
+    Copied to clipboard!
+  </div>
+
+  <script>
+    // --- Booking Mode Definitions ---
+    const MODES = {
+      'general': {
+        daysBefore: 60,
+        hour: 8,
+        minute: 0,
+        timeLabelEn: '8:00 AM IST',
+        timeLabelHi: 'सुबह 8:00 बजे (IST)',
+        enName: 'General Advance Reservation (60 Days)',
+        hiName: 'जनरल एडवांस बुकिंग (60 दिन)',
+      },
+      'tatkal-ac': {
+        daysBefore: 1,
+        hour: 10,
+        minute: 0,
+        timeLabelEn: '10:00 AM IST',
+        timeLabelHi: 'सुबह 10:00 बजे (IST)',
+        enName: 'Tatkal AC Classes (1 Day Before)',
+        hiName: 'तत्काल एसी क्लास (1 दिन पहले)',
+      },
+      'tatkal-non-ac': {
+        daysBefore: 1,
+        hour: 11,
+        minute: 0,
+        timeLabelEn: '11:00 AM IST',
+        timeLabelHi: 'सुबह 11:00 बजे (IST)',
+        enName: 'Tatkal Non-AC / Sleeper (1 Day Before)',
+        hiName: 'तत्काल नॉन-एसी / स्लीपर (1 दिन पहले)',
+      },
+    };
+
+    // --- Localized UI Copy (English & Devanagari Hindi) ---
+    const COPY = {
+      en: {
+        appTitle: 'Indian Railways Booking Calculator',
+        appSubtitle: '60-Day Advance & Tatkal Date Finder',
+        labelJourneyDate: 'Journey Date (Train Origin Station Date)',
+        labelTrainInfo: 'Train Number or Name (Optional)',
+        placeholderTrainInfo: 'e.g., 12951 / Mumbai Rajdhani',
+        helperOriginNote: 'The 60-day count is calculated from the date the train starts from its <strong>originating station</strong> (excluding the journey date).',
+        labelBookingMode: 'Select Booking Type',
+        modeGeneralTitle: 'General (ARP)',
+        modeGeneralBadge: '60 Days',
+        modeGeneralSub: 'Opens at 8:00 AM IST',
+        modeTatkalAcTitle: 'Tatkal (AC)',
+        modeTatkalAcBadge: '1 Day',
+        modeTatkalAcSub: 'Opens at 10:00 AM IST',
+        modeTatkalNonAcTitle: 'Tatkal (Non-AC)',
+        modeTatkalNonAcBadge: '1 Day',
+        modeTatkalNonAcSub: 'Opens at 11:00 AM IST',
+        outputPill: 'IRCTC Booking Open Date',
+        outputLabel: 'Ticket booking opens on:',
+        btnCalendar: 'Add to Google Calendar',
+        btnCopy: 'Copy Reminder',
+        rulesHeading: 'Important Booking Rules to Remember',
+        rule1Title: '1. Journey date is excluded in the 60-day count',
+        rule1Body: 'Indian Railways counts 60 days <strong>excluding the date of journey</strong>. For example, if your train starts on <strong>15 Jan 2027</strong>, subtracting 60 days lands on <strong>16 Nov 2026 at 8:00 AM IST</strong>.',
+        rule2Title: '2. Origin station rule for overnight / long-route trains',
+        rule2Body: 'Always enter the date the train departs from its <strong>first (originating) station</strong>—not your boarding station date if the train reaches your station the next day (Day 2 or Day 3). The same origin-date rule applies to Tatkal bookings.',
+        rule3Title: '3. Exceptions to the 60-day rule',
+        rule3Body: 'Certain daytime express trains (such as Taj Express, Gomti Express, etc.) have a shorter advance reservation period. Special trains, festival specials, and Foreign Tourist Quota (365 days) also follow different booking windows. Always double-check on IRCTC before planning.',
+        footerText: '<strong class="text-slate-700">Rail Logic</strong> &bull; Built for Indian Railways passengers &bull; Always cross-check final timings on the official IRCTC app/website.',
+        minusWord: 'minus',
+        daysWord: 'days',
+        dayWord: 'day',
+        statusToday: 'Opens TODAY!',
+        statusOpen: 'Booking Window Already Open!',
+        statusInDays: (n) => `Opens in ${n} ${n === 1 ? 'day' : 'days'}`,
+        toastCopied: 'Reminder copied! Paste in WhatsApp or Notes.',
+        toastCalFallback: 'Pop-up blocked in preview. Calendar link copied to clipboard!',
+      },
+      hi: {
+        appTitle: 'भारतीय रेलवे बुकिंग कैलकुलेटर',
+        appSubtitle: '60-दिन एडवांस और तत्काल टिकट तारीख कैलकुलेटर',
+        labelJourneyDate: 'यात्रा की तारीख (ट्रेन के ओरिजिन स्टेशन की तारीख)',
+        labelTrainInfo: 'ट्रेन नंबर या नाम (वैकल्पिक)',
+        placeholderTrainInfo: 'उदा. 12951 / मुंबई राजधानी',
+        helperOriginNote: '60 दिन की गिनती उस तारीख से होती है जब ट्रेन अपने <strong>शुरुआती (ओरिजिन) स्टेशन</strong> से चलती है (यात्रा का दिन छोड़कर)।',
+        labelBookingMode: 'बुकिंग का प्रकार चुनें',
+        modeGeneralTitle: 'जनरल (ARP)',
+        modeGeneralBadge: '60 दिन',
+        modeGeneralSub: 'सुबह 8:00 बजे खुलेगी',
+        modeTatkalAcTitle: 'तत्काल (AC)',
+        modeTatkalAcBadge: '1 दिन',
+        modeTatkalAcSub: 'सुबह 10:00 बजे खुलेगी',
+        modeTatkalNonAcTitle: 'तत्काल (Non-AC)',
+        modeTatkalNonAcBadge: '1 दिन',
+        modeTatkalNonAcSub: 'सुबह 11:00 बजे खुलेगी',
+        outputPill: 'IRCTC बुकिंग खुलने की तारीख',
+        outputLabel: 'टिकट बुकिंग शुरू होगी:',
+        btnCalendar: 'Google कैलेंडर में जोड़ें',
+        btnCopy: 'रिमाइंडर कॉपी करें',
+        rulesHeading: 'याद रखने वाले ज़रूरी नियम',
+        rule1Title: '1. 60 दिन की गिनती में यात्रा का दिन शामिल नहीं होता',
+        rule1Body: 'भारतीय रेलवे <strong>यात्रा की तारीख को छोड़कर</strong> 60 दिन पीछे गिनता है। उदाहरण के लिए, अगर आपकी ट्रेन <strong>15 जनवरी 2027</strong> को चलती है, तो बुकिंग <strong>16 नवंबर 2026 को सुबह 8:00 बजे (IST)</strong> खुलेगी।',
+        rule2Title: '2. लंबी दूरी / ओवरनाइट ट्रेनों के लिए ओरिजिन स्टेशन का नियम',
+        rule2Body: 'हमेशा वही तारीख डालें जब ट्रेन अपने <strong>पहले (ओरिजिन) स्टेशन</strong> से छूटती है—न कि आपके बोर्डिंग स्टेशन की तारीख, अगर ट्रेन अगले दिन (दिन 2 या 3) पहुंचती हो। यही नियम तत्काल बुकिंग पर भी लागू होता है।',
+        rule3Title: '3. 60-दिन के नियम के कुछ अपवाद',
+        rule3Body: 'कुछ दिन में चलने वाली एक्सप्रेस ट्रेनों (जैसे ताज एक्सप्रेस, गोमती एक्सप्रेस आदि) में एडवांस बुकिंग अवधि कम होती है। स्पेशल ट्रेनों, फेस्टिवल स्पेशल और विदेशी टूरिस्ट कोटा (365 दिन) के नियम भी अलग होते हैं। प्लान करने से पहले IRCTC पर एक बार ज़रूर जांच लें।',
+        footerText: '<strong class="text-slate-700">Rail Logic</strong> &bull; भारतीय रेलवे यात्रियों के लिए &bull; अंतिम समय की पुष्टि हमेशा आधिकारिक IRCTC ऐप/वेबसाइट पर करें।',
+        minusWord: 'से',
+        daysWord: 'दिन पहले',
+        dayWord: 'दिन पहले',
+        statusToday: 'आज ही खुलेगी!',
+        statusOpen: 'बुकिंग विंडो खुल चुकी है!',
+        statusInDays: (n) => `${n} दिन में खुलेगी`,
+        toastCopied: 'रिमाइंडर कॉपी हो गया! WhatsApp या Notes में पेस्ट करें।',
+        toastCalFallback: 'प्रीव्यू में पॉप-अप ब्लॉक है। कैलेंडर लिंक कॉपी हो गया!',
+      }
+    };
+
+    // --- State ---
+    let currentLang = 'en';
+    let currentMode = 'general';
+    let lastReminderText = '';
+    let lastGcalUrl = '#';
+
+    // --- DOM Elements ---
+    const dateInput = document.getElementById('journey-date');
+    const trainInput = document.getElementById('train-info');
+    const langEnBtn = document.getElementById('lang-en');
+    const langHiBtn = document.getElementById('lang-hi');
+    const modeBtns = document.querySelectorAll('.mode-btn');
+    const outputTrainRowEl = document.getElementById('output-train-row');
+    const outputTrainTextEl = document.getElementById('output-train-text');
+    const outputDateEl = document.getElementById('output-date');
+    const outputTimeEl = document.getElementById('output-time');
+    const outputFormulaEl = document.getElementById('output-formula');
+    const statusBadgeEl = document.getElementById('status-badge');
+    const gcalLinkEl = document.getElementById('gcal-link');
+    const copyBtn = document.getElementById('copy-btn');
+    const toastEl = document.getElementById('toast');
+
+    // --- Helpers ---
+    // Parse YYYY-MM-DD safely in local time to prevent UTC offset shifts
+    function parseLocalDate(isoStr) {
+      try {
+        if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return null;
+        const [y, m, d] = isoStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return Number.isNaN(dt.getTime()) ? null : dt;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function formatFullDate(date) {
+      if (currentLang === 'hi') {
+        const daysHi = ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
+        const monthsHi = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+        return `${daysHi[date.getDay()]}, ${String(date.getDate()).padStart(2, '0')} ${monthsHi[date.getMonth()]} ${date.getFullYear()}`;
+      }
+      const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${days[date.getDay()]}, ${String(date.getDate()).padStart(2, '0')} ${months[date.getMonth()]} ${date.getFullYear()}`;
+    }
+
+    function formatShortDate(date) {
+      if (currentLang === 'hi') {
+        const monthsHi = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+        return `${String(date.getDate()).padStart(2, '0')} ${monthsHi[date.getMonth()]} ${date.getFullYear()}`;
+      }
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${String(date.getDate()).padStart(2, '0')} ${months[date.getMonth()]} ${date.getFullYear()}`;
+    }
+
+    // Convert IST (UTC+05:30) date/time to Google Calendar UTC timestamp (YYYYMMDDTHHMMSSZ)
+    function toGoogleCalendarUtc(localDate, istHour, istMinute) {
+      const utcMs = Date.UTC(
+        localDate.getFullYear(),
+        localDate.getMonth(),
+        localDate.getDate(),
+        istHour - 5,
+        istMinute - 30,
+        0
+      );
+      const d = new Date(utcMs);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
+    }
+
+    // Iframe-compatible clipboard copy helper
+    function copyTextToClipboard(text) {
+      const tempTextarea = document.createElement('textarea');
+      tempTextarea.value = text;
+      tempTextarea.style.position = 'fixed';
+      tempTextarea.style.opacity = '0';
+      document.body.appendChild(tempTextarea);
+      tempTextarea.focus();
+      tempTextarea.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(tempTextarea);
+      return ok;
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      toastEl.classList.remove('toast-show');
+      void toastEl.offsetWidth; // restart CSS animation
+      toastEl.classList.add('toast-show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toastEl.classList.add('hidden');
+      }, 2800);
+    }
+
+    // --- UI Update Functions ---
+    function applyLanguage() {
+      const t = COPY[currentLang];
+      document.documentElement.lang = currentLang === 'hi' ? 'hi' : 'en';
+      document.getElementById('app-title').textContent = t.appTitle;
+      document.getElementById('app-subtitle').textContent = t.appSubtitle;
+      document.getElementById('label-journey-date').textContent = t.labelJourneyDate;
+      document.getElementById('label-train-info').textContent = t.labelTrainInfo;
+      trainInput.placeholder = t.placeholderTrainInfo;
+      document.getElementById('helper-origin-note').querySelector('span').innerHTML = t.helperOriginNote;
+      document.getElementById('label-booking-mode').textContent = t.labelBookingMode;
+      document.getElementById('mode-general-title').textContent = t.modeGeneralTitle;
+      document.getElementById('mode-general-badge').textContent = t.modeGeneralBadge;
+      document.getElementById('mode-general-sub').textContent = t.modeGeneralSub;
+      document.getElementById('mode-tatkal-ac-title').textContent = t.modeTatkalAcTitle;
+      document.getElementById('mode-tatkal-ac-badge').textContent = t.modeTatkalAcBadge;
+      document.getElementById('mode-tatkal-ac-sub').textContent = t.modeTatkalAcSub;
+      document.getElementById('mode-tatkal-non-ac-title').textContent = t.modeTatkalNonAcTitle;
+      document.getElementById('mode-tatkal-non-ac-badge').textContent = t.modeTatkalNonAcBadge;
+      document.getElementById('mode-tatkal-non-ac-sub').textContent = t.modeTatkalNonAcSub;
+      document.getElementById('output-pill').textContent = t.outputPill;
+      document.getElementById('output-label').textContent = t.outputLabel;
+      document.getElementById('btn-calendar-text').textContent = t.btnCalendar;
+      document.getElementById('btn-copy-text').textContent = t.btnCopy;
+      document.getElementById('rules-heading').textContent = t.rulesHeading;
+      document.getElementById('rule1-title').textContent = t.rule1Title;
+      document.getElementById('rule1-body').innerHTML = t.rule1Body;
+      document.getElementById('rule2-title').textContent = t.rule2Title;
+      document.getElementById('rule2-body').innerHTML = t.rule2Body;
+      document.getElementById('rule3-title').textContent = t.rule3Title;
+      document.getElementById('rule3-body').innerHTML = t.rule3Body;
+      document.getElementById('footer-text').innerHTML = t.footerText;
+
+      if (currentLang === 'en') {
+        langEnBtn.className = 'px-3 py-1.5 text-xs font-bold rounded-lg transition bg-railYellow text-railNavy cursor-pointer';
+        langHiBtn.className = 'px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-300 hover:text-white cursor-pointer';
+      } else {
+        langHiBtn.className = 'px-3 py-1.5 text-xs font-bold rounded-lg transition bg-railYellow text-railNavy cursor-pointer';
+        langEnBtn.className = 'px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-300 hover:text-white cursor-pointer';
+      }
+
+      calculateAndRender();
+    }
+
+    function updateModeButtons() {
+      modeBtns.forEach((btn) => {
+        const isActive = btn.dataset.mode === currentMode;
+        const badge = btn.querySelector('span:last-child');
+        const sub = btn.querySelector('p');
+        if (isActive) {
+          btn.className = 'mode-btn text-left p-3.5 rounded-xl border-2 border-railNavy bg-railNavy text-white transition cursor-pointer';
+          if (badge) badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-railYellow text-railNavy';
+          if (sub) sub.className = 'text-xs text-slate-300 mt-1';
+        } else {
+          btn.className = 'mode-btn text-left p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-800 hover:border-slate-300 transition cursor-pointer';
+          if (badge) badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-800';
+          if (sub) sub.className = 'text-xs text-slate-500 mt-1';
+        }
+      });
+    }
+
+    function calculateAndRender() {
+      const journeyDate = parseLocalDate(dateInput.value);
+      if (!journeyDate) return;
+
+      const trainInfo = trainInput.value.trim();
+      const mode = MODES[currentMode];
+      const t = COPY[currentLang];
+
+      // Subtract ARP or Tatkal offset days from originating journey date
+      const bookingDate = new Date(
+        journeyDate.getFullYear(),
+        journeyDate.getMonth(),
+        journeyDate.getDate() - mode.daysBefore
+      );
+
+      // Show or hide the optional train badge
+      if (trainInfo) {
+        outputTrainTextEl.textContent = trainInfo;
+        outputTrainRowEl.classList.remove('hidden');
+      } else {
+        outputTrainTextEl.textContent = '';
+        outputTrainRowEl.classList.add('hidden');
+      }
+
+      const activeTimeLabel = currentLang === 'hi' ? mode.timeLabelHi : mode.timeLabelEn;
+
+      outputDateEl.textContent = formatFullDate(bookingDate);
+      outputTimeEl.textContent = activeTimeLabel;
+
+      const unitWord = mode.daysBefore === 1 ? t.dayWord : t.daysWord;
+      outputFormulaEl.textContent = `${formatShortDate(journeyDate)} ${t.minusWord} ${mode.daysBefore} ${unitWord}`;
+
+      // Calculate countdown badge relative to today (local midnight)
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.round((bookingDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+
+      if (diffDays > 0) {
+        statusBadgeEl.textContent = t.statusInDays(diffDays);
+        statusBadgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-400/40';
+      } else if (diffDays === 0) {
+        statusBadgeEl.textContent = t.statusToday;
+        statusBadgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500/25 text-railYellow border border-railYellow/60';
+      } else {
+        statusBadgeEl.textContent = t.statusOpen;
+        statusBadgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+      }
+
+      // Build 30-minute Google Calendar reminder URL
+      const startUtc = toGoogleCalendarUtc(bookingDate, mode.hour, mode.minute);
+      const endUtc = toGoogleCalendarUtc(bookingDate, mode.hour, mode.minute + 30);
+      const modeName = currentLang === 'en' ? mode.enName : mode.hiName;
+      const trainPrefix = trainInfo ? `${trainInfo} — ` : '';
+      const calTitle = currentLang === 'hi'
+        ? `${trainPrefix}IRCTC टिकट बुकिंग (${formatShortDate(journeyDate)} ट्रेन)`
+        : `${trainPrefix}IRCTC Ticket Booking Opens (${formatShortDate(journeyDate)} Train)`;
+      const calDetails = currentLang === 'hi'
+        ? `${trainInfo ? `ट्रेन: ${trainInfo}\n` : ''}${modeName}\nयात्रा ओरिजिन तारीख: ${formatFullDate(journeyDate)}\nबुकिंग खुलेगी: ${formatFullDate(bookingDate)} — ${activeTimeLabel}\n\nरिमाइंडर: समय से 5 मिनट पहले IRCTC पर लॉग इन करें।`
+        : `${trainInfo ? `Train: ${trainInfo}\n` : ''}${modeName}\nJourney Origin Date: ${formatFullDate(journeyDate)}\nBooking Opens: ${formatFullDate(bookingDate)} at ${activeTimeLabel}\n\nReminder: Log in to IRCTC 5 minutes early.`;
+
+      const gcalUrl = new URL('https://calendar.google.com/calendar/render');
+      gcalUrl.searchParams.set('action', 'TEMPLATE');
+      gcalUrl.searchParams.set('text', calTitle);
+      gcalUrl.searchParams.set('dates', `${startUtc}/${endUtc}`);
+      gcalUrl.searchParams.set('details', calDetails);
+      lastGcalUrl = gcalUrl.toString();
+      gcalLinkEl.href = lastGcalUrl;
+
+      // Build WhatsApp/Notes copyable reminder text
+      lastReminderText =
+        currentLang === 'en'
+          ? `🚆 Rail Logic — IRCTC Booking Reminder${trainInfo ? `\n• Train: ${trainInfo}` : ''}\n• Journey Origin Date: ${formatFullDate(journeyDate)}\n• Mode: ${mode.enName}\n• Booking Opens: ${formatFullDate(bookingDate)} at ${activeTimeLabel}\n• Status: ${statusBadgeEl.textContent}`
+          : `🚆 Rail Logic — IRCTC बुकिंग रिमाइंडर${trainInfo ? `\n• ट्रेन: ${trainInfo}` : ''}\n• यात्रा ओरिजिन तारीख: ${formatFullDate(journeyDate)}\n• प्रकार: ${mode.hiName}\n• बुकिंग खुलेगी: ${formatFullDate(bookingDate)} (${activeTimeLabel})\n• स्थिति: ${statusBadgeEl.textContent}`;
+    }
+
+    // --- Event Listeners ---
+    dateInput.addEventListener('change', calculateAndRender);
+    dateInput.addEventListener('input', calculateAndRender);
+    trainInput.addEventListener('input', calculateAndRender);
+    trainInput.addEventListener('change', calculateAndRender);
+
+    langEnBtn.addEventListener('click', () => {
+      currentLang = 'en';
+      applyLanguage();
+    });
+
+    langHiBtn.addEventListener('click', () => {
+      currentLang = 'hi';
+      applyLanguage();
+    });
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentMode = btn.dataset.mode;
+        updateModeButtons();
+        calculateAndRender();
+      });
+    });
+
+    // Explicit click handler fallback so Google Calendar works in both normal tabs & sandboxed iframes
+    gcalLinkEl.addEventListener('click', (e) => {
+      if (!lastGcalUrl || lastGcalUrl === '#') return;
+      e.preventDefault();
+      try {
+        const win = window.open(lastGcalUrl, '_blank', 'noopener,noreferrer');
+        if (!win) {
+          copyTextToClipboard(lastGcalUrl);
+          showToast(COPY[currentLang].toastCalFallback);
+        }
+      } catch (err) {
+        copyTextToClipboard(lastGcalUrl);
+        showToast(COPY[currentLang].toastCalFallback);
+      }
+    });
+
+    // Copy Reminder handler
+    copyBtn.addEventListener('click', () => {
+      try {
+        copyTextToClipboard(lastReminderText);
+        showToast(COPY[currentLang].toastCopied);
+      } catch (err) {
+        showToast(
+          currentLang === 'hi'
+            ? 'कॉपी नहीं हो सका। कृपया मैन्युअल रूप से कॉपी करें।'
+            : 'Could not copy automatically. Please select and copy.'
+        );
+      }
+    });
+
+    // Initial render
+    updateModeButtons();
+    applyLanguage();
+  </script>
+</body>
+</html>
